@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'travel:list' %}">Travel Options</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'travel:detail' travel.pk %}">{{ travel.travel_id }}</a></li>
+            <li class="breadcrumb-item active">Book</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-ticket-alt me-2"></i>Confirm Your Booking</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Travel Summary -->
+                    <div class="row mb-4">
+                        <div class="col-md-8">
+                            <h5 class="card-title">{{ travel.source }} → {{ travel.destination }}</h5>
+                            <p class="text-muted mb-1">
+                                <i class="fas fa-{{ travel.travel_type|lower }} me-2"></i>
+                                {{ travel.get_travel_type_display }}
+                            </p>
+                            <p class="text-muted mb-1">
+                                <i class="fas fa-calendar me-2"></i>
+                                {{ travel.date_time|date:"l, d F Y" }}
+                            </p>
+                            <p class="text-muted mb-0">
+                                <i class="fas fa-clock me-2"></i>
+                                {{ travel.date_time|date:"H:i" }}
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <div class="text-success">
+                                <small class="d-block">Price per seat</small>
+                                <h4 class="mb-0">₹{{ travel.price }}</h4>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <!-- Booking Form -->
+                    <form method="post" id="bookingForm">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">
+                                        <i class="fas fa-chair me-2"></i>Number of Seats
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">Seats</span>
+                                        <input type="number" name="seats" id="seats" value="1" 
+                                               min="1" max="{{ travel.available_seats }}" 
+                                               class="form-control form-control-lg" required>
+                                    </div>
+                                    <small class="text-muted">
+                                        Maximum {{ travel.available_seats }} seats available
+                                    </small>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">
+                                        <i class="fas fa-calculator me-2"></i>Total Amount
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">₹</span>
+                                        <input type="text" id="totalAmount" value="{{ travel.price }}" 
+                                               class="form-control form-control-lg" readonly>
+                                    </div>
+                                    <small class="text-muted">Price × Seats</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Booking Summary -->
+                        <div class="alert alert-info">
+                            <h6 class="alert-heading"><i class="fas fa-info-circle me-2"></i>Booking Summary</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p class="mb-1"><strong>Travel:</strong> {{ travel.get_travel_type_display }}</p>
+                                    <p class="mb-1"><strong>Route:</strong> {{ travel.source }} → {{ travel.destination }}</p>
+                                    <p class="mb-1"><strong>Date:</strong> {{ travel.date_time|date:"d M Y" }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p class="mb-1"><strong>Seats:</strong> <span id="summarySeats">1</span></p>
+                                    <p class="mb-1"><strong>Price per seat:</strong> ₹{{ travel.price }}</p>
+                                    <p class="mb-0"><strong>Total:</strong> ₹<span id="summaryTotal">{{ travel.price }}</span></p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Terms and Conditions -->
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="termsCheck" required>
+                            <label class="form-check-label" for="termsCheck">
+                                I agree to the <a href="#" class="text-decoration-none">terms and conditions</a> and 
+                                <a href="#" class="text-decoration-none">cancellation policy</a>
+                            </label>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'travel:detail' travel.pk %}" class="btn btn-outline-secondary btn-lg me-md-2">
+                                <i class="fas fa-arrow-left me-2"></i>Back
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg" id="confirmBtn" disabled>
+                                <i class="fas fa-check me-2"></i>Confirm Booking
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Important Information -->
+            <div class="card border-warning mt-3">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Important Information</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="mb-0">
+                        <li>Bookings are confirmed immediately upon submission</li>
+                        <li>Cancellation is allowed up to 24 hours before departure</li>
+                        <li>Please arrive at least 30 minutes before departure time</li>
+                        <li>Valid ID proof is required for all passengers</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Enable/disable confirm button based on terms checkbox
+document.getElementById('termsCheck').addEventListener('change', function() {
+    document.getElementById('confirmBtn').disabled = !this.checked;
+});
+
+// Calculate total amount and update summary
+document.getElementById('seats').addEventListener('input', function() {
+    const seats = parseInt(this.value) || 0;
+    const pricePerSeat = {{ travel.price }};
+    const totalAmount = seats * pricePerSeat;
+    
+    document.getElementById('totalAmount').value = totalAmount.toFixed(2);
+    document.getElementById('summarySeats').textContent = seats;
+    document.getElementById('summaryTotal').textContent = totalAmount.toFixed(2);
+});
+
+// Form validation
+document.getElementById('bookingForm').addEventListener('submit', function(e) {
+    const seats = parseInt(document.getElementById('seats').value);
+    const maxSeats = {{ travel.available_seats }};
+    
+    if (seats > maxSeats) {
+        e.preventDefault();
+        alert('Cannot book more seats than available. Maximum seats: ' + maxSeats);
+        return false;
+    }
+    
+    if (seats <= 0) {
+        e.preventDefault();
+        alert('Please select at least 1 seat.');
+        return false;
+    }
+});
+</script>
+{% endblock %}

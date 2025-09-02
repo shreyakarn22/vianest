@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+    <h2 class="mb-4">Your Bookings</h2>
+    
+    <!-- Tabs Navigation -->
+    <ul class="nav nav-tabs mb-4" id="bookingTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="current-tab" data-bs-toggle="tab" data-bs-target="#current" type="button" role="tab">
+                <i class="fas fa-clock me-2"></i>Current
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="past-tab" data-bs-toggle="tab" data-bs-target="#past" type="button" role="tab">
+                <i class="fas fa-history me-2"></i>Past
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="cancelled-tab" data-bs-toggle="tab" data-bs-target="#cancelled" type="button" role="tab">
+                <i class="fas fa-times-circle me-2"></i>Cancelled
+            </button>
+        </li>
+    </ul>
+    
+    <!-- Tab Content -->
+    <div class="tab-content" id="bookingTabsContent">
+        <!-- Current Bookings Tab -->
+        <div class="tab-pane fade show active" id="current" role="tabpanel">
+            <div class="row">
+                {% for b in current_bookings %}
+                <div class="col-md-6 mb-3">
+                    <div class="card border-success">
+                        <div class="card-header bg-success text-white">
+                            <small><i class="fas fa-check-circle me-2"></i>Confirmed</small>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">{{ b.travel_option.source }} → {{ b.travel_option.destination }}</h5>
+                            <p class="mb-1"><strong>Travel:</strong> {{ b.travel_option.get_travel_type_display }}</p>
+                            <p class="mb-1"><strong>Date:</strong> {{ b.travel_option.date_time|date:"D, d M Y H:i" }}</p>
+                            <p class="mb-1"><strong>Seats:</strong> {{ b.number_of_seats }} | <strong>Total:</strong> ₹{{ b.total_price }}</p>
+                            <p class="mb-2"><strong>Booked:</strong> {{ b.booking_date|date:"d M Y H:i" }}</p>
+                            
+                            <div class="btn-group" role="group">
+                                <a href="{% url 'bookings:detail' b.pk %}" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-eye me-1"></i>Details
+                                </a>
+                                <a href="{% url 'bookings:cancel' b.pk %}" class="btn btn-danger btn-sm" 
+                                   onclick="return confirm('Are you sure you want to cancel this booking?')">
+                                    <i class="fas fa-times me-1"></i>Cancel
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="text-center py-5">
+                        <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No current bookings</h5>
+                        <p class="text-muted">You don't have any confirmed bookings at the moment.</p>
+                        <a href="{% url 'travel:list' %}" class="btn btn-primary">Book Travel Now</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Past Bookings Tab -->
+        <div class="tab-pane fade" id="past" role="tabpanel">
+            <div class="row">
+                {% for b in past_bookings %}
+                <div class="col-md-6 mb-3">
+                    <div class="card border-secondary">
+                        <div class="card-header bg-secondary text-white">
+                            <small><i class="fas fa-calendar-check me-2"></i>Completed</small>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">{{ b.travel_option.source }} → {{ b.travel_option.destination }}</h5>
+                            <p class="mb-1"><strong>Travel:</strong> {{ b.travel_option.get_travel_type_display }}</p>
+                            <p class="mb-1"><strong>Date:</strong> {{ b.travel_option.date_time|date:"D, d M Y H:i" }}</p>
+                            <p class="mb-1"><strong>Seats:</strong> {{ b.number_of_seats }} | <strong>Total:</strong> ₹{{ b.total_price }}</p>
+                            <p class="mb-2"><strong>Booked:</strong> {{ b.booking_date|date:"d M Y H:i" }}</p>
+                            
+                            <a href="{% url 'bookings:detail' b.pk %}" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-eye me-1"></i>View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="text-center py-5">
+                        <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No past bookings</h5>
+                        <p class="text-muted">You haven't completed any trips yet.</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Cancelled Bookings Tab -->
+        <div class="tab-pane fade" id="cancelled" role="tabpanel">
+            <div class="row">
+                {% for b in cancelled_bookings %}
+                <div class="col-md-6 mb-3">
+                    <div class="card border-danger">
+                        <div class="card-header bg-danger text-white">
+                            <small><i class="fas fa-times-circle me-2"></i>Cancelled</small>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">{{ b.travel_option.source }} → {{ b.travel_option.destination }}</h5>
+                            <p class="mb-1"><strong>Travel:</strong> {{ b.travel_option.get_travel_type_display }}</p>
+                            <p class="mb-1"><strong>Date:</strong> {{ b.travel_option.date_time|date:"D, d M Y H:i" }}</p>
+                            <p class="mb-1"><strong>Seats:</strong> {{ b.number_of_seats }} | <strong>Total:</strong> ₹{{ b.total_price }}</p>
+                            <p class="mb-2"><strong>Cancelled:</strong> {{ b.booking_date|date:"d M Y H:i" }}</p>
+                            
+                            <a href="{% url 'bookings:detail' b.pk %}" class="btn btn-outline-danger btn-sm">
+                                <i class="fas fa-eye me-1"></i>View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="text-center py-5">
+                        <i class="fas fa-ban fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No cancelled bookings</h5>
+                        <p class="text-muted">Great! You haven't cancelled any bookings.</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Initialize Bootstrap tabs
+document.addEventListener('DOMContentLoaded', function() {
+    var triggerTabList = [].slice.call(document.querySelectorAll('#bookingTabs button'))
+    triggerTabList.forEach(function (triggerEl) {
+        var tabTrigger = new bootstrap.Tab(triggerEl)
+    })
+});
+</script>
+{% endblock %}

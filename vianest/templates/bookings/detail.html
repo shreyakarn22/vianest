@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'bookings:list' %}">My Bookings</a></li>
+            <li class="breadcrumb-item active">Booking #{{ booking.id }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Booking Details -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="fas fa-ticket-alt me-2"></i>Booking #{{ booking.id }}
+                        </h4>
+                        <span class="badge bg-light text-dark fs-6">
+                            {% if booking.status == 'CONFIRMED' %}
+                                <i class="fas fa-check-circle text-success me-1"></i>Confirmed
+                            {% else %}
+                                <i class="fas fa-times-circle text-danger me-1"></i>Cancelled
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    <!-- Travel Route -->
+                    <div class="text-center mb-4">
+                        <div class="row align-items-center">
+                            <div class="col-4">
+                                <div class="text-center">
+                                    <i class="fas fa-map-marker-alt text-danger fa-2x mb-2"></i>
+                                    <h5 class="mb-0">{{ booking.travel_option.source }}</h5>
+                                    <small class="text-muted">Departure</small>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="text-center">
+                                    <i class="fas fa-arrow-right text-primary fa-2x"></i>
+                                    <div class="mt-2">
+                                        <span class="badge bg-primary">{{ booking.travel_option.get_travel_type_display }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="text-center">
+                                    <i class="fas fa-map-marker-alt text-success fa-2x mb-2"></i>
+                                    <h5 class="mb-0">{{ booking.travel_option.destination }}</h5>
+                                    <small class="text-muted">Arrival</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Travel Details -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-calendar-alt text-primary me-3 fa-lg"></i>
+                                <div>
+                                    <small class="text-muted d-block">Travel Date</small>
+                                    <strong>{{ booking.travel_option.date_time|date:"l, d F Y" }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-clock text-primary me-3 fa-lg"></i>
+                                <div>
+                                    <small class="text-muted d-block">Departure Time</small>
+                                    <strong>{{ booking.travel_option.date_time|date:"H:i" }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Booking Details -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-chair text-info me-3 fa-lg"></i>
+                                <div>
+                                    <small class="text-muted d-block">Seats Booked</small>
+                                    <strong>{{ booking.number_of_seats }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-indian-rupee-sign text-success me-3 fa-lg"></i>
+                                <div>
+                                    <small class="text-muted d-block">Total Amount</small>
+                                    <strong class="text-success">₹{{ booking.total_price }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Status Information -->
+                    <div class="alert alert-{{ booking.status|lower|yesno:'success,danger' }} d-flex align-items-center" role="alert">
+                        <i class="fas fa-info-circle me-2"></i>
+                        {% if booking.status == 'CONFIRMED' %}
+                            <strong>Booking Confirmed!</strong> Your travel is confirmed. Please arrive at least 30 minutes before departure.
+                        {% else %}
+                            <strong>Booking Cancelled</strong> This booking has been cancelled. Refund will be processed within 5-7 business days.
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Booking Actions & Info -->
+        <div class="col-lg-4">
+            <!-- Booking Summary Card -->
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>Booking Summary</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-2">
+                        <div class="col-6"><strong>Booking ID:</strong></div>
+                        <div class="col-6">#{{ booking.id }}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-6"><strong>Travel Type:</strong></div>
+                        <div class="col-6">{{ booking.travel_option.get_travel_type_display }}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-6"><strong>Price per seat:</strong></div>
+                        <div class="col-6">₹{{ booking.travel_option.price }}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-6"><strong>Booking Date:</strong></div>
+                        <div class="col-6">{{ booking.booking_date|date:"d M Y" }}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-6"><strong>Booking Time:</strong></div>
+                        <div class="col-6">{{ booking.booking_date|date:"H:i" }}</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Action Buttons -->
+            {% if booking.status == 'CONFIRMED' %}
+            <div class="card border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Actions</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'bookings:cancel' booking.pk %}" 
+                           class="btn btn-danger"
+                           onclick="return confirm('Are you sure you want to cancel this booking? This action cannot be undone.')">
+                            <i class="fas fa-times me-2"></i>Cancel Booking
+                        </a>
+                        <a href="{% url 'travel:detail' booking.travel_option.pk %}" class="btn btn-outline-primary">
+                            <i class="fas fa-eye me-2"></i>View Travel Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="card border-secondary">
+                <div class="card-header bg-secondary text-white">
+                    <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>Status</h6>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-2">This booking has been cancelled.</p>
+                    <a href="{% url 'travel:list' %}" class="btn btn-primary w-100">
+                        <i class="fas fa-search me-2"></i>Book New Travel
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Important Information -->
+    <div class="card border-info mt-4">
+        <div class="card-header bg-info text-white">
+            <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>Important Information</h6>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <h6>Before Travel:</h6>
+                    <ul class="mb-0">
+                        <li>Carry valid ID proof for all passengers</li>
+                        <li>Arrive at least 30 minutes before departure</li>
+                        <li>Keep booking confirmation handy</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <h6>Cancellation Policy:</h6>
+                    <ul class="mb-0">
+                        <li>Free cancellation up to 24 hours before departure</li>
+                        <li>50% refund for cancellations within 24 hours</li>
+                        <li>No refund for cancellations within 2 hours</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

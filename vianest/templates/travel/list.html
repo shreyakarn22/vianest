@@ -1,0 +1,256 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="fas fa-plane-departure me-2"></i>Available Travel Options</h2>
+            <p class="text-muted">Find and book your perfect travel option</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <span class="badge bg-primary fs-6">{{ travels|length }} options available</span>
+        </div>
+    </div>
+
+    <!-- Enhanced Search Form -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title mb-3"><i class="fas fa-search me-2"></i>Search & Filter</h5>
+            <form method="get" class="row g-3">
+                <div class="col-md-2">
+                    <label class="form-label small text-muted">Travel Type</label>
+                    {{ form.travel_type }}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small text-muted">From</label>
+                    <select name="source" id="source-select" class="form-select searchable-select" data-placeholder="Select departure city">
+                        <option value="">Select departure city</option>
+                        {% for value, label in form.source.field.choices %}
+                            {% if value %}
+                                <option value="{{ value }}" {% if form.source.value == value %}selected{% endif %}>{{ label }}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small text-muted">To</label>
+                    <select name="destination" id="destination-select" class="form-select searchable-select" data-placeholder="Select arrival city">
+                        <option value="">Select arrival city</option>
+                        {% for value, label in form.destination.field.choices %}
+                            {% if value %}
+                                <option value="{{ value }}" {% if form.destination.value == value %}selected{% endif %}>{{ label }}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small text-muted">Date</label>
+                    {{ form.date }}
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button class="btn btn-primary w-100" type="submit">
+                        <i class="fas fa-search me-2"></i>Search
+                    </button>
+                </div>
+            </form>
+            
+            <!-- Quick Search -->
+            <div class="mt-3">
+                <div class="row">
+                    <div class="col-md-8">
+                        {{ form.q }}
+                    </div>
+                    <div class="col-md-4">
+                        <button class="btn btn-outline-secondary w-100" type="submit">
+                            <i class="fas fa-filter me-2"></i>Quick Search
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results -->
+    <div class="row">
+        {% for t in travels %}
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <!-- Travel Type Badge -->
+                <div class="card-header bg-transparent border-0 pb-0">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <span class="badge bg-primary fs-6">{{ t.get_travel_type_display }}</span>
+                        <span class="badge bg-{{ t.get_status_color }} fs-6">
+                            {% if t.available_seats == 0 %}
+                                <i class="fas fa-times me-1"></i>Full
+                            {% elif t.available_seats <= 5 %}
+                                <i class="fas fa-exclamation-triangle me-1"></i>Limited
+                            {% else %}
+                                <i class="fas fa-check me-1"></i>Available
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    <!-- Route -->
+                    <h5 class="card-title mb-3">
+                        <i class="fas fa-map-marker-alt text-danger me-2"></i>
+                        {{ t.source }} 
+                        <i class="fas fa-arrow-right text-muted mx-2"></i>
+                        <i class="fas fa-map-marker-alt text-success me-2"></i>
+                        {{ t.destination }}
+                    </h5>
+                    
+                    <!-- Travel Details -->
+                    <div class="mb-3">
+                        <p class="mb-2">
+                            <i class="fas fa-calendar-alt text-primary me-2"></i>
+                            <strong>{{ t.date_time|date:"d M Y" }}</strong>
+                        </p>
+                        <p class="mb-2">
+                            <i class="fas fa-clock text-primary me-2"></i>
+                            <strong>{{ t.date_time|date:"H:i" }}</strong>
+                        </p>
+                        <p class="mb-2">
+                            <i class="fas fa-chair text-primary me-2"></i>
+                            <strong>{{ t.available_seats }}</strong> seats available
+                        </p>
+                    </div>
+                    
+                    <!-- Price -->
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <small class="text-muted">Price per seat</small>
+                            <h4 class="text-success mb-0">₹{{ t.price }}</h4>
+                        </div>
+                        <div class="text-end">
+                            <small class="text-muted">Travel ID</small>
+                            <p class="mb-0 fw-bold">{{ t.travel_id }}</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="card-footer bg-transparent border-0 pt-0">
+                    {% if t.available_seats > 0 %}
+                        <a href="{% url 'travel:detail' t.pk %}" class="btn btn-primary w-100">
+                            <i class="fas fa-ticket-alt me-2"></i>View & Book
+                        </a>
+                    {% else %}
+                        <button class="btn btn-secondary w-100" disabled>
+                            <i class="fas fa-times me-2"></i>Fully Booked
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="text-center py-5">
+                <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                <h4 class="text-muted">No travel options found</h4>
+                <p class="text-muted">Try adjusting your search criteria or browse all available options.</p>
+                <a href="{% url 'travel:list' %}" class="btn btn-primary">View All Options</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Select2 CSS and JS -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<script>
+$(document).ready(function() {
+    // Initialize Select2 for searchable dropdowns
+    $('.searchable-select').select2({
+        placeholder: function() {
+            return $(this).data('placeholder');
+        },
+        allowClear: true,
+        width: '100%',
+        minimumInputLength: 1,
+        language: {
+            inputTooShort: function() {
+                return "Please enter 1 or more characters to search";
+            },
+            noResults: function() {
+                return "No cities found matching your search";
+            },
+            searching: function() {
+                return "Searching cities...";
+            }
+        },
+        templateResult: function(data) {
+            if (data.loading) return data.text;
+            if (data.id === '') return data.text;
+            return $('<span><i class="fas fa-map-marker-alt text-primary me-2"></i>' + data.text + '</span>');
+        },
+        templateSelection: function(data) {
+            if (data.id === '') return data.text;
+            return $('<span><i class="fas fa-map-marker-alt text-success me-2"></i>' + data.text + '</span>');
+        }
+    });
+    
+    // Ensure form submission works with Select2
+    $('form').on('submit', function() {
+        // Select2 automatically handles the form values
+        return true;
+    });
+});
+</script>
+
+<style>
+/* Custom Select2 styling to match Bootstrap */
+.select2-container--default .select2-selection--single {
+    height: 38px;
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    background-color: #fff;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+    line-height: 36px;
+    padding-left: 12px;
+    color: #495057;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 36px;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__clear {
+    margin-right: 30px;
+    color: #6c757d;
+}
+
+.select2-container--default .select2-dropdown {
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+.select2-container--default .select2-search--dropdown .select2-search__field {
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    padding: 8px 12px;
+}
+
+.select2-container--default .select2-results__option--highlighted[aria-selected] {
+    background-color: #0d6efd;
+}
+
+.select2-container--default .select2-results__option[aria-selected=true] {
+    background-color: #e9ecef;
+}
+
+.select2-container--default .select2-results__option {
+    padding: 8px 12px;
+}
+
+.select2-container--default .select2-selection--single:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+</style>
+{% endblock %}

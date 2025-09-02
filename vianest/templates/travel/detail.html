@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'travel:list' %}">Travel Options</a></li>
+            <li class="breadcrumb-item active">{{ travel.travel_id }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Travel Details Card -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="fas fa-{{ travel.travel_type|lower }} me-2"></i>
+                            {{ travel.get_travel_type_display }}
+                        </h4>
+                        <span class="badge bg-light text-dark fs-6">{{ travel.travel_id }}</span>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    <!-- Route Information -->
+                    <div class="text-center mb-4">
+                        <div class="row align-items-center">
+                            <div class="col-4">
+                                <div class="text-center">
+                                    <i class="fas fa-map-marker-alt text-danger fa-2x mb-2"></i>
+                                    <h5 class="mb-0">{{ travel.source }}</h5>
+                                    <small class="text-muted">Departure</small>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="text-center">
+                                    <i class="fas fa-arrow-right text-primary fa-2x"></i>
+                                    <div class="mt-2">
+                                        <span class="badge bg-primary">{{ travel.get_travel_type_display }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="text-center">
+                                    <i class="fas fa-map-marker-alt text-success fa-2x mb-2"></i>
+                                    <h5 class="mb-0">{{ travel.destination }}</h5>
+                                    <small class="text-muted">Arrival</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Travel Details -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-calendar-alt text-primary me-3 fa-lg"></i>
+                                <div>
+                                    <small class="text-muted d-block">Date</small>
+                                    <strong>{{ travel.date_time|date:"l, d F Y" }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-clock text-primary me-3 fa-lg"></i>
+                                <div>
+                                    <small class="text-muted d-block">Time</small>
+                                    <strong>{{ travel.date_time|date:"H:i" }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Price and Availability -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-indian-rupee-sign text-success me-3 fa-lg"></i>
+                                <div>
+                                    <small class="text-muted d-block">Price per seat</small>
+                                    <h3 class="text-success mb-0">₹{{ travel.price }}</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-chair text-info me-3 fa-lg"></i>
+                                <div>
+                                    <small class="text-muted d-block">Available Seats</small>
+                                    <h3 class="text-info mb-0">{{ travel.available_seats }}</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Status Indicator -->
+                    <div class="alert alert-{{ travel.get_status_color }} d-flex align-items-center" role="alert">
+                        <i class="fas fa-info-circle me-2"></i>
+                        {% if travel.available_seats == 0 %}
+                            <strong>Fully Booked</strong> - No seats available for this travel option.
+                        {% elif travel.available_seats <= 5 %}
+                            <strong>Limited Availability</strong> - Only {{ travel.available_seats }} seats remaining!
+                        {% else %}
+                            <strong>Available</strong> - {{ travel.available_seats }} seats available for booking.
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Booking Form Card -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-ticket-alt me-2"></i>Book Your Journey</h5>
+                </div>
+                <div class="card-body">
+                    {% if travel.available_seats > 0 %}
+                        <form method="post" action="{% url 'bookings:create' travel.pk %}">
+                            {% csrf_token %}
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Number of Seats</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-chair"></i></span>
+                                    <input type="number" name="seats" value="1" min="1" max="{{ travel.available_seats }}" 
+                                           class="form-control form-control-lg" required>
+                                </div>
+                                <small class="text-muted">Maximum {{ travel.available_seats }} seats available</small>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Total Price</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">₹</span>
+                                    <input type="text" id="totalPrice" value="{{ travel.price }}" 
+                                           class="form-control form-control-lg" readonly>
+                                </div>
+                                <small class="text-muted">Price per seat × Number of seats</small>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-success btn-lg w-100">
+                                <i class="fas fa-check me-2"></i>Confirm Booking
+                            </button>
+                        </form>
+                        
+                        <div class="mt-3 text-center">
+                            <small class="text-muted">
+                                <i class="fas fa-shield-alt me-1"></i>
+                                Secure booking with instant confirmation
+                            </small>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-times-circle text-danger fa-3x mb-3"></i>
+                            <h5 class="text-danger">Fully Booked</h5>
+                            <p class="text-muted">This travel option is no longer available for booking.</p>
+                            <a href="{% url 'travel:list' %}" class="btn btn-outline-primary">
+                                <i class="fas fa-search me-2"></i>Find Other Options
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Calculate total price based on seats
+document.querySelector('input[name="seats"]').addEventListener('input', function() {
+    const seats = parseInt(this.value) || 0;
+    const pricePerSeat = {{ travel.price }};
+    const totalPrice = seats * pricePerSeat;
+    document.getElementById('totalPrice').value = totalPrice.toFixed(2);
+});
+</script>
+{% endblock %}
